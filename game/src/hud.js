@@ -44,6 +44,32 @@ export function drawHud(ctx, world, ui, camera, time) {
   drawMessages(ctx, world);
   if (ui.craftOpen) drawCraftPanel(ctx, world, ui);
   drawHints(ctx, world, ui);
+  if (!ui.craftOpen) drawWordmark(ctx);
+}
+
+/** The game's name in the corner, lit like a lantern. */
+function drawWordmark(ctx) {
+  ctx.save();
+  ctx.shadowColor = "rgba(255,150,60,0.9)";
+  ctx.shadowBlur = 16;
+  ctx.font = `900 30px ${FONT}`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "rgba(20,10,4,0.9)";
+  ctx.strokeText("LANTERNWILD", VIEW.width - 24, VIEW.height - 64);
+  ctx.fillStyle = "#ffcf7a";
+  ctx.fillText("LANTERNWILD", VIEW.width - 24, VIEW.height - 64);
+  ctx.restore();
+  text(
+    ctx,
+    "Seven nights. One fire.",
+    VIEW.width - 24,
+    VIEW.height - 38,
+    13,
+    "#f0d9a8",
+    "right",
+  );
 }
 
 function panel(ctx, x, y, width, height) {
