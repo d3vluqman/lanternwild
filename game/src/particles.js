@@ -37,7 +37,11 @@ export function smoke(effects, x, y, random) {
 }
 
 export function floatLabel(effects, x, y, text, color) {
-  effects.labels.push({ x, y, text, color, age: 0, life: 1.3 });
+  const crowd = effects.labels.filter(
+    (label) => Math.abs(label.x - x) < 70 && label.age < 0.6,
+  ).length;
+  const lifted = y - crowd * 20;
+  effects.labels.push({ x, y: lifted, text, color, age: 0, life: 1.3 });
 }
 
 export function advanceEffects(effects, dt) {

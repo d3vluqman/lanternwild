@@ -87,8 +87,8 @@ function stageNight(world) {
   const wolfA = world.spawn("wolf", cx + 150, cy + 4);
   const wolfB = world.spawn("wolf", cx + 230, cy + 70);
   world.spawn("wolf", cx + 270, cy - 60);
-  world.spawn("gloam", cx - 250, cy - 140);
-  world.spawn("gloam", cx + 40, cy - 230);
+  world.spawn("gloam", cx - 190, cy + 150);
+  world.spawn("gloam", cx + 260, cy - 140);
   world.spawn("wolf", cx + 700, cy + 300);
   world.messages.length = 0;
   world.say("Night falls. Keep the fire burning.", "#a8c4ff");
@@ -194,6 +194,52 @@ function stageDusk(world) {
   run(world, 0.3, () => ({ aimX: cx + 96, aimY: cy + 112 }));
 }
 
+function stageDawn(world) {
+  const { x, y } = world.player;
+  const cx = Math.floor(x / 32) * 32 + 16;
+  const cy = Math.floor(y / 32) * 32 + 16;
+  for (const node of nodesNear(world, cx, cy, 120)) node.alive = false;
+  world.clock.day = 5;
+  world.clock.time = 0.0393;
+  setWeather(world.weather, "rain", 0.25);
+  const ring = palisade(96, Math.PI * 0.9, Math.PI * 1.9, 0.3);
+  ring.push([64, 64, "spikes"], [-32, 64, "bedroll"], [96, 32, "torch"]);
+  camp(world, cx, cy, ring);
+  for (const structure of world.structures) {
+    if (structure.kind === "wall") structure.hp = 30 + world.random() * 50;
+  }
+  world.structures[0].fuel = 35;
+  world.player.x = cx + 30;
+  world.player.y = cy + 26;
+  stock(world, [
+    ["meat", 3],
+    ["spear", 1],
+    ["cooked", 2],
+    ["wood", 6],
+    ["pelt", 4],
+    ["fiber", 7],
+    ["ember", 2],
+    ["stone", 5],
+  ]);
+  world.player.health = 47;
+  world.player.hunger = 23;
+  world.player.warmth = 61;
+  world.player.cloak = true;
+  world.spawn("gloam", cx - 150, cy - 110);
+  world.spawn("gloam", cx + 170, cy - 60);
+  world.spawn("wolf", cx + 260, cy + 120).state = "leave";
+  world.spawn("hare", cx - 200, cy + 150);
+  world.messages.length = 0;
+  world.say("Night 4 survived. The walls held.", "#d8f5a2");
+  run(world, 0.45, () => ({ aimX: cx, aimY: cy }));
+  run(world, 0.05, (index) => ({
+    aimX: cx,
+    aimY: cy,
+    interact: index === 0,
+  }));
+  run(world, 0.2, () => ({ aimX: cx, aimY: cy }));
+}
+
 function stageTitle(world) {
   world.clock.day = 1;
   world.clock.time = 0.6;
@@ -215,6 +261,7 @@ export const SHOTS = {
   night: stageNight,
   day: stageDay,
   dusk: stageDusk,
+  dawn: stageDawn,
   title: stageTitle,
 };
 

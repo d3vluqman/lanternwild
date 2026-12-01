@@ -10,7 +10,7 @@ import {
   WORLD_SIZE,
   WORLD_TILES,
 } from "./config.js";
-import { DUSK, NIGHTS_TO_WIN } from "./config.js";
+import { DUSK, NIGHTS_TO_WIN, ZOOM } from "./config.js";
 import { phaseName, secondsToNight, isNight } from "./daycycle.js";
 import { secondsToDawn } from "./daycycle.js";
 import { weatherLabel } from "./weather.js";
@@ -193,9 +193,40 @@ function drawClock(ctx, world) {
     "#f0d9a8",
     "center",
   );
+  if (drawThreatBanner(ctx, world, centre)) return;
   if (!night && time > DUSK - 0.12) {
     text(ctx, "DUSK IS COMING", centre, 124, 18, "#ffb27a", "center");
   }
+}
+
+/** A red warning under the clock naming what is closing in, if anything. */
+function drawThreatBanner(ctx, world, centre) {
+  const counts = new Map();
+  for (const creature of world.creatures) {
+    if (!isHostile(creature)) continue;
+    const distance = Math.hypot(
+      creature.x - world.player.x,
+      creature.y - world.player.y,
+    );
+    if (distance > 480) continue;
+    const name = SPECIES[creature.species].name;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  if (counts.size === 0) return false;
+  const plural = (name) =>
+    name.endsWith("f") ? `${name.slice(0, -1)}ves` : `${name}s`;
+  const parts = [...counts].map(
+    ([name, n]) => `${n} ${n > 1 ? plural(name) : name}`,
+  );
+  const message = `DANGER: ${parts.join(" · ")} closing in`;
+  roundRect(ctx, centre - 200, 110, 400, 30, 8);
+  ctx.fillStyle = "rgba(120,20,14,0.88)";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#ff8a6a";
+  ctx.stroke();
+  text(ctx, message, centre, 125, 15, "#fff0e0", "center");
+  return true;
 }
 
 function formatTime(seconds) {
@@ -412,8 +443,8 @@ function drawHints(ctx, world, ui) {
 function drawThreatArrows(ctx, world, camera, time) {
   for (const creature of world.creatures) {
     if (!isHostile(creature)) continue;
-    const sx = creature.x - camera.x;
-    const sy = creature.y - camera.y;
+    const sx = (creature.x - camera.x) * ZOOM;
+    const sy = (creature.y - camera.y) * ZOOM;
     const inside = sx > 0 && sx < VIEW.width && sy > 0 && sy < VIEW.height;
     if (inside) continue;
     const distance = Math.hypot(

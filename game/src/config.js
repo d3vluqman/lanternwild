@@ -1,6 +1,9 @@
 // Every tuning number in one place. The view is a fixed 1280x720 logical
 // area that the renderer scales to the window.
 export const VIEW = { width: 1280, height: 720 };
+/** How much the world is magnified on screen, and how much of it shows. */
+export const ZOOM = 1.3;
+export const SIGHT = { width: VIEW.width / ZOOM, height: VIEW.height / ZOOM };
 export const STEP = 1 / 60;
 export const TILE = 32;
 export const WORLD_TILES = 112;

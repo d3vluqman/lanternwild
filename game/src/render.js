@@ -1,7 +1,7 @@
 // Draws one frame of the island: ground, then every tree, creature,
 // building and the castaway sorted by depth, then effects, night, weather
 // and the floating labels, and finally the HUD and any screen on top.
-import { VIEW } from "./config.js";
+import { SIGHT, VIEW, ZOOM } from "./config.js";
 import { NODE_KINDS } from "./terrain.js";
 import { SPECIES } from "./creatures.js";
 import { ITEMS } from "./items.js";
@@ -51,14 +51,18 @@ export function createRenderer(canvas) {
         terrain = createTerrainArt(world);
         terrainSeed = world.seed;
       }
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      const zoomed = scale * ZOOM;
+      ctx.setTransform(zoomed, 0, 0, zoomed, 0, 0);
       ctx.imageSmoothingEnabled = true;
       const view = { x: camera.x + camera.shakeX, y: camera.y + camera.shakeY };
-      terrain.draw(ctx, view, VIEW, time);
+      terrain.draw(ctx, view, SIGHT, time);
       drawScene(ctx, world, view, time);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       drawLighting(lighting, ctx, world, view, time);
       drawWeather(ctx, world.weather, view, time);
+      ctx.setTransform(zoomed, 0, 0, zoomed, 0, 0);
       drawLabels(ctx, world, view);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       drawHud(ctx, world, ui, view, time);
       drawScreen(ctx, world, ui, time);
     },
@@ -69,9 +73,9 @@ function drawScene(ctx, world, camera, time) {
   const margin = 80;
   const visible = (x, y) =>
     x > camera.x - margin &&
-    x < camera.x + VIEW.width + margin &&
+    x < camera.x + SIGHT.width + margin &&
     y > camera.y - margin &&
-    y < camera.y + VIEW.height + margin * 1.5;
+    y < camera.y + SIGHT.height + margin * 1.5;
   const flat = [];
   const standing = [];
   for (const node of world.nodes) {
@@ -161,6 +165,20 @@ function drawStructure(ctx, structure, time) {
   else if (structure.kind === "wall") sprites.drawWall(ctx, structure);
   else if (structure.kind === "spikes") sprites.drawSpikes(ctx, structure);
   else if (structure.kind === "bedroll") sprites.drawBedroll(ctx, structure);
+  if (structure.kind === "campfire" && structure.fuel > 0) {
+    const fraction = Math.min(1, structure.fuel / 150);
+    drawBar(ctx, structure.x, structure.y + 16, 40, fraction, "#ffb347");
+  }
+  if (structure.kind === "wall" && structure.hp < 90) {
+    drawBar(
+      ctx,
+      structure.x,
+      structure.y + 16,
+      28,
+      structure.hp / 90,
+      "#c89a5a",
+    );
+  }
 }
 
 function drawCreature(ctx, creature) {

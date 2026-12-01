@@ -4,7 +4,7 @@
 //
 // ?seed=N fixes the island. ?shot=night|day|dusk|title stages that scene,
 // paints it and sets window.__shotReady for a screenshot.
-import { SAVE_KEY, STEP, VIEW } from "./config.js";
+import { SAVE_KEY, STEP, VIEW, ZOOM } from "./config.js";
 import { createWorld } from "./world.js";
 import { createInput } from "./input.js";
 import { createRenderer } from "./render.js";
@@ -114,8 +114,8 @@ function runGame() {
 
   function worldPointer() {
     return {
-      aimX: input.pointer.x + camera.x,
-      aimY: input.pointer.y + camera.y,
+      aimX: input.pointer.x / ZOOM + camera.x,
+      aimY: input.pointer.y / ZOOM + camera.y,
     };
   }
 
