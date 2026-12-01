@@ -88,7 +88,7 @@ function stageNight(world) {
   const wolfB = world.spawn("wolf", cx + 230, cy + 70);
   world.spawn("wolf", cx + 270, cy - 60);
   world.spawn("gloam", cx - 190, cy + 150);
-  world.spawn("gloam", cx + 260, cy - 140);
+  world.spawn("gloam", cx + 300, cy - 30);
   world.spawn("wolf", cx + 700, cy + 300);
   world.messages.length = 0;
   world.say("Night falls. Keep the fire burning.", "#a8c4ff");
@@ -99,8 +99,8 @@ function stageNight(world) {
   if (!world.creatures.includes(wolfA)) world.creatures.push(wolfA);
   wolfA.x = world.player.x + 50;
   wolfA.y = world.player.y - 4;
-  wolfB.x = cx + 190;
-  wolfB.y = cy + 90;
+  wolfB.x = cx + 140;
+  wolfB.y = cy + 105;
   run(world, 0.14, (index) => ({
     aimX: wolfA.x,
     aimY: wolfA.y,
@@ -142,22 +142,29 @@ function stageDay(world) {
   for (const node of nodesNear(world, tree.x, tree.y, 70)) {
     if (node !== tree && node.kind !== "tree") node.alive = false;
   }
-  const second = trees[1];
-  run(world, 1.3, (index) => ({
+  world.craft(4);
+  const second = trees.find(
+    (node) =>
+      node !== tree && Math.hypot(node.x - tree.x, node.y - tree.y) < 90,
+  );
+  if (second) {
+    for (const node of nodesNear(world, second.x, second.y, 50)) {
+      if (node.kind === "bush" || node.kind === "reeds") node.alive = false;
+    }
+  }
+  run(world, 0.7, (index) => ({
     aimX: tree.x,
     aimY: tree.y - 10,
     use: index % 24 === 0,
   }));
-  world.craft(4);
   if (second) {
-    world.player.x = second.x - 34;
-    world.player.y = second.y + 6;
+    run(world, 0.25, (index) => ({
+      aimX: second.x,
+      aimY: second.y - 10,
+      moveX: Math.sign(second.x - 34 - world.player.x) * 0.5,
+      use: index === 10,
+    }));
   }
-  run(world, 0.45, (index) => ({
-    aimX: second ? second.x : tree.x,
-    aimY: second ? second.y - 10 : tree.y,
-    use: index === 0 || index === 22,
-  }));
 }
 
 function stageDusk(world) {
@@ -167,7 +174,8 @@ function stageDusk(world) {
   const { x, y } = world.player;
   const cx = Math.floor(x / 32) * 32 + 16;
   const cy = Math.floor(y / 32) * 32 + 16;
-  for (const node of nodesNear(world, cx, cy, 110)) node.alive = false;
+  for (const node of nodesNear(world, cx, cy + 40, 170)) node.alive = false;
+  world.messages.length = 0;
   const ring = palisade(96, -Math.PI * 0.5, Math.PI * 0.4, 0.33);
   ring.push([-64, 32, "torch"], [32, 64, "bedroll"]);
   camp(world, cx, cy, ring);
@@ -180,14 +188,14 @@ function stageDusk(world) {
     ["torch", 2],
     ["cooked", 2],
   ]);
-  world.player.x = cx + 20;
-  world.player.y = cy + 70;
+  world.player.x = cx + 40;
+  world.player.y = cy + 120;
   world.player.health = 81;
   world.player.hunger = 44;
   world.player.warmth = 58;
-  world.spawn("wolf", cx + 420, cy + 240);
+  world.spawn("wolf", cx + 400, cy - 20);
   world.spawn("wolf", cx + 900, cy + 200);
-  world.spawn("boar", cx - 330, cy + 120);
+  world.spawn("boar", cx - 300, cy + 60);
   world.say("Dusk. Finish the palisade before dark.", "#ffb27a");
   run(world, 0.4, () => ({ aimX: cx + 96, aimY: cy + 80 }));
   run(world, 0.1, () => ({ aimX: cx + 96, aimY: cy + 80, use: true }));

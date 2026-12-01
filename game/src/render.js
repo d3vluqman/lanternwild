@@ -122,8 +122,15 @@ function drawScene(ctx, world, camera, time) {
     const fade = 1 - spark.age / spark.life;
     ctx.globalAlpha = Math.max(0, fade);
     ctx.fillStyle = spark.color;
-    const size = spark.grow ? spark.size * (1 + spark.age * 2) : spark.size;
-    ctx.fillRect(spark.x - size / 2, spark.y - size / 2, size, size);
+    if (spark.grow) {
+      const radius = spark.size * (1 + spark.age * 2) * 0.6;
+      ctx.beginPath();
+      ctx.arc(spark.x, spark.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const size = spark.size;
+      ctx.fillRect(spark.x - size / 2, spark.y - size / 2, size, size);
+    }
   }
   ctx.globalAlpha = 1;
   ctx.restore();

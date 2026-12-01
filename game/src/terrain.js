@@ -26,13 +26,8 @@ export function generateTerrain(seed, random) {
   const centre = WORLD_TILES / 2;
   for (let ty = 0; ty < WORLD_TILES; ty += 1) {
     for (let tx = 0; tx < WORLD_TILES; tx += 1) {
-      const dx = (tx - centre) / centre;
-      const dy = (ty - centre) / centre;
-      const falloff = Math.sqrt(dx * dx + dy * dy);
-      const height =
-        fractalNoise(tx / 18, ty / 18, seed) * 1.1 - falloff * 0.75 + 0.12;
-      const moisture = fractalNoise(tx / 14, ty / 14, seed + 99, 3);
-      tiles[ty * WORLD_TILES + tx] = classify(height, moisture);
+      const sample = sampleTerrain(seed, tx + 0.5, ty + 0.5);
+      tiles[ty * WORLD_TILES + tx] = sample.kind;
     }
   }
   const nodes = [];
@@ -48,6 +43,22 @@ export function generateTerrain(seed, random) {
     }
   }
   return { tiles, nodes };
+}
+
+/**
+ * The ground at a point given in tile units (fractions allowed): its kind,
+ * height and moisture. Tiles sample their centres; the ground painter
+ * samples finer, so coasts and forest edges curve instead of stepping.
+ */
+export function sampleTerrain(seed, tx, ty) {
+  const centre = WORLD_TILES / 2;
+  const dx = (tx - centre) / centre;
+  const dy = (ty - centre) / centre;
+  const falloff = Math.sqrt(dx * dx + dy * dy);
+  const height =
+    fractalNoise(tx / 18, ty / 18, seed) * 1.1 - falloff * 0.75 + 0.12;
+  const moisture = fractalNoise(tx / 14, ty / 14, seed + 99, 3);
+  return { kind: classify(height, moisture), height, moisture };
 }
 
 export function createNode(kind, x, y) {
@@ -108,7 +119,10 @@ export function findCampSite(tiles) {
       for (let dx = -ring; dx <= ring; dx += 1) {
         const tile = tiles[(centre + dy) * WORLD_TILES + centre + dx];
         if (tile === GRASS || tile === MEADOW) {
-          return { x: (centre + dx + 0.5) * TILE, y: (centre + dy + 0.5) * TILE };
+          return {
+            x: (centre + dx + 0.5) * TILE,
+            y: (centre + dy + 0.5) * TILE,
+          };
         }
       }
     }
